@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using System.Windows.Controls;
 using PowerhouseMemberships.Database;
 
 namespace PowerhouseMemberships.Windows;
@@ -72,7 +73,7 @@ public partial class MainWindow : Window
     private void Delete_Click(object sender, RoutedEventArgs e)
     {
         var button = sender as System.Windows.Controls.Button;
-        var memberId = (int)button!.Tag;
+        var memberId = (string)button!.Tag;
 
         var result = MessageBox.Show(
             "Are you sure you want to delete this member?",
@@ -83,6 +84,24 @@ public partial class MainWindow : Window
         if (result == MessageBoxResult.Yes)
         {
             Database.Database.DeleteMember(memberId);
+            LoadMembers();
+        }
+    }
+    
+    private void Edit_Click(object sender, RoutedEventArgs e)
+    {
+        var button = sender as Button;
+        string memberId = (string)button!.Tag;
+
+        var member = _allMembers.FirstOrDefault(m => m.Id == memberId);
+        if (member == null) return;
+
+        var editWindow = new EditMemberWindow(member)
+        {
+            Owner = this
+        };
+        if (editWindow.ShowDialog() == true)
+        {
             LoadMembers();
         }
     }

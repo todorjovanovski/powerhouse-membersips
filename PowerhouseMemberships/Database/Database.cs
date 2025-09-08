@@ -6,11 +6,12 @@ namespace PowerhouseMemberships.Database;
 
 public class Member
 {
-    public int Id { get; set; }
+    public string Id { get; set; }
     public string Name { get; set; } = "";
     public string Surname { get; set; } = "";
     public string StartDate { get; set; } = "";
     public int MembershipMonths { get; set; }
+    public double PricePaid { get; set; }
 
     public string ExpirationDate =>
         DateTime.Parse(StartDate).AddMonths(MembershipMonths).ToLongDateString();
@@ -38,36 +39,38 @@ public static class Database
 
         var tableCmd = connection.CreateCommand();
         tableCmd.CommandText =
-            tableCmd.CommandText =
-                @"CREATE TABLE IF NOT EXISTS Members (
-                Id INTEGER PRIMARY KEY,
-                Name TEXT NOT NULL,
-                Surname TEXT NOT NULL,
-                StartDate TEXT NOT NULL,
-                MembershipMonths INTEGER NOT NULL);";
+            @"CREATE TABLE IF NOT EXISTS Members (
+            Id TEXT PRIMARY KEY,
+            Name TEXT NOT NULL,
+            Surname TEXT NOT NULL,
+            StartDate TEXT NOT NULL,
+            MembershipMonths INTEGER NOT NULL,
+            PricePaid REAL NOT NULL);";
+
         
         tableCmd.ExecuteNonQuery();
     }
 
-    public static void AddMember(int id, string name, string surname, string startDate, int months)
+    public static void AddMember(string id, string name, string surname, string startDate, int months, double pricePaid)
     {
         using var connection = new SqliteConnection(ConnectionString);
         connection.Open();
 
         var insertCmd = connection.CreateCommand();
         insertCmd.CommandText =
-            "INSERT INTO Members (Id, Name, Surname, StartDate, MembershipMonths) " +
-            "VALUES ($id, $n, $s, $d, $m)";
+            "INSERT INTO Members (Id, Name, Surname, StartDate, MembershipMonths, PricePaid) " +
+            "VALUES ($id, $n, $s, $d, $m, $p)";
         insertCmd.Parameters.AddWithValue("$id", id);
         insertCmd.Parameters.AddWithValue("$n", name);
         insertCmd.Parameters.AddWithValue("$s", surname);
-        insertCmd.Parameters.AddWithValue("$d", startDate);
+        insertCmd.Parameters.AddWithValue("$d", DateTime.Parse(startDate).ToLongDateString());
         insertCmd.Parameters.AddWithValue("$m", months);
+        insertCmd.Parameters.AddWithValue("$p", pricePaid);
 
         insertCmd.ExecuteNonQuery();
     }
 
-
+    
 
     public static List<Member> GetMembers()
     {
@@ -76,24 +79,26 @@ public static class Database
         using var connection = new SqliteConnection(ConnectionString);
         connection.Open();
 
-        var selectCmd = connection.CreateCommand();
-        selectCmd.CommandText = "SELECT * FROM Members";
+        var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT Id, Name, Surname, StartDate, MembershipMonths, PricePaid FROM Members";
 
-        using var reader = selectCmd.ExecuteReader();
+        using var reader = cmd.ExecuteReader();
         while (reader.Read())
         {
             members.Add(new Member
             {
-                Id = reader.GetInt32(0),
+                Id = reader.GetString(0),
                 Name = reader.GetString(1),
                 Surname = reader.GetString(2),
                 StartDate = reader.GetString(3),
-                MembershipMonths = reader.GetInt32(4)
+                MembershipMonths = reader.GetInt32(4),
+                PricePaid = reader.GetDouble(5)
             });
         }
 
         return members;
     }
+
     
     public static void UpdateMembership(int id, string newStartDate, int months)
     {
@@ -109,7 +114,27 @@ public static class Database
         cmd.ExecuteNonQuery();
     }
     
-    public static void DeleteMember(int id)
+    public static void UpdateMember(string id, string name, string surname, string startDate, int months, double pricePaid)
+    {
+        using var connection = new SqliteConnection(ConnectionString);
+        connection.Open();
+
+        var cmd = connection.CreateCommand();
+        cmd.CommandText =
+            @"UPDATE Members
+          SET Name=$n, Surname=$s, StartDate=$d, MembershipMonths=$m, PricePaid=$p
+          WHERE Id=$id";
+        cmd.Parameters.AddWithValue("$id", id);
+        cmd.Parameters.AddWithValue("$n", name);
+        cmd.Parameters.AddWithValue("$s", surname);
+        cmd.Parameters.AddWithValue("$d", startDate);
+        cmd.Parameters.AddWithValue("$m", months);
+        cmd.Parameters.AddWithValue("$p", pricePaid);
+
+        cmd.ExecuteNonQuery();
+    }
+    
+    public static void DeleteMember(string id)
     {
         using var connection = new SqliteConnection(ConnectionString);
         connection.Open();

@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using System.Windows.Controls;
 
 namespace PowerhouseMemberships.Windows;
 
@@ -11,15 +12,27 @@ public partial class AddMemberWindow : Window
 
     private void CreateButton_Click(object sender, RoutedEventArgs e)
     {
-        var name = NameBox.Text;
-        var surname = SurnameBox.Text;
-        var months = int.Parse((MembershipBox.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content.ToString() ?? "1");
-        var startDate = DateTime.Today.ToString("yyyy-MM-dd");
-        var id = IdBox.Text;
+        string id = IdBox.Text;
+        string name = NameBox.Text.Trim();
+        string surname = SurnameBox.Text.Trim();
+        DateTime startDate = StartDatePicker.SelectedDate ?? DateTime.Today;
+        int months = int.Parse((MembershipBox.SelectedItem as ComboBoxItem)?.Content.ToString() ?? string.Empty);
 
-        Database.Database.AddMember(int.Parse(id), name, surname, startDate, months);
+        if (!double.TryParse(PriceBox.Text, out double pricePaid))
+        {
+            MessageBox.Show("Please enter a valid price.");
+            return;
+        }
 
-        MessageBox.Show(this, "Member added!");
-        Close();
+        try
+        {
+            Database.Database.AddMember(id, name, surname, startDate.ToString("yyyy-MM-dd"), months, pricePaid);
+            Close();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Error adding member: " + ex.Message);
+        }
     }
+
 }
