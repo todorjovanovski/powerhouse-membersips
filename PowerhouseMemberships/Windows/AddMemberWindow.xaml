@@ -4,8 +4,10 @@
         Title="Add Member" Height="300" Width="400"
         WindowStartupLocation="CenterOwner">
     <StackPanel Margin="20" VerticalAlignment="Center">
-
-        <TextBlock Text="Name"/>
+        <TextBlock Text="ID"/>
+        <TextBox x:Name="IdBox"/>
+        
+        <TextBlock Text="Name" Margin="0,10,0,0"/>
         <TextBox x:Name="NameBox"/>
 
         <TextBlock Text="Surname" Margin="0,10,0,0"/>

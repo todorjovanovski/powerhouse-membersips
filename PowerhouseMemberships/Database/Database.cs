@@ -38,29 +38,27 @@ public static class Database
 
         var tableCmd = connection.CreateCommand();
         tableCmd.CommandText =
-            """
-            CREATE TABLE IF NOT EXISTS Members (
-                        Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        Name TEXT NOT NULL,
-                        Surname TEXT NOT NULL,
-                        StartDate TEXT NOT NULL,
-                        MembershipMonths INTEGER NOT NULL
-                    );
-            """;
-
-
+            tableCmd.CommandText =
+                @"CREATE TABLE IF NOT EXISTS Members (
+                Id INTEGER PRIMARY KEY,
+                Name TEXT NOT NULL,
+                Surname TEXT NOT NULL,
+                StartDate TEXT NOT NULL,
+                MembershipMonths INTEGER NOT NULL);";
+        
         tableCmd.ExecuteNonQuery();
     }
 
-    public static void AddMember(string name, string surname, string startDate, int months)
+    public static void AddMember(int id, string name, string surname, string startDate, int months)
     {
         using var connection = new SqliteConnection(ConnectionString);
         connection.Open();
 
         var insertCmd = connection.CreateCommand();
         insertCmd.CommandText =
-            "INSERT INTO Members (Name, Surname, StartDate, MembershipMonths) " +
-            "VALUES ($n, $s, $d, $m)";
+            "INSERT INTO Members (Id, Name, Surname, StartDate, MembershipMonths) " +
+            "VALUES ($id, $n, $s, $d, $m)";
+        insertCmd.Parameters.AddWithValue("$id", id);
         insertCmd.Parameters.AddWithValue("$n", name);
         insertCmd.Parameters.AddWithValue("$s", surname);
         insertCmd.Parameters.AddWithValue("$d", startDate);
@@ -68,6 +66,7 @@ public static class Database
 
         insertCmd.ExecuteNonQuery();
     }
+
 
 
     public static List<Member> GetMembers()

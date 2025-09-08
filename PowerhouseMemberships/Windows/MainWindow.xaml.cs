@@ -36,6 +36,7 @@ public partial class MainWindow : Window
         {
             MembersGrid.ItemsSource = _allMembers
                 .Where(m =>
+                    m.Id.ToString().Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
                     m.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
                     m.Surname.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
                     $"{m.Name} {m.Surname}".Contains(query, StringComparison.CurrentCultureIgnoreCase) ||

@@ -75,7 +75,8 @@
                         <DataTemplate DataType="{x:Type database:Member}">
                             <TextBlock 
                                 Text="{Binding Status}"
-                                Margin="3, 0"/>
+                                Background="{Binding Status, Converter={StaticResource StatusToBackgroundConverter}}"
+                                Padding="3, 0"/>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
